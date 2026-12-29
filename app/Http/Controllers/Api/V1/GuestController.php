@@ -4,13 +4,14 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Helpers\ResponseHelper;
 use App\Http\Controllers\Api\ResponseController;
-use App\Http\Controllers\Controller;
 use App\Services\ValidationService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 use App\Services\PassportTokenService;
 use Illuminate\Validation\Rule;
 use OpenApi\Attributes as OA;
+use App\Models\User;
 
 class GuestController extends ResponseController
 {
@@ -58,7 +59,7 @@ class GuestController extends ResponseController
     )]
 
 
-    public function signup(Request $request,PassportTokenService $tokenService)
+    public function signup(Request $request, PassportTokenService $tokenService)
     {
 
 
@@ -67,7 +68,7 @@ class GuestController extends ResponseController
                 'fullname' => ['required', 'max:100'],
                 'email' => ['required', 'email', 'max:100', Rule::unique('users', 'email')->where('type', 'user')],
                 'role' => ['required', 'in:hosting,attending'],
-                'password' => [$this->validationService->passwordRules()],
+                'password' => $this->validationService->passwordRules(),
                 'device_id' => ['required', 'max:255'],
                 'device_token' => ['required', 'max:255'],
                 'device_type' => ['required', 'in:android,ios'],
@@ -79,8 +80,28 @@ class GuestController extends ResponseController
         );
 
 
+        $user = User::create([
+            "name" => $request->fullname,
+            "email" => $request->email,
+            "password" => $request->password,
+            "role" => $request->role,
+            "type" => "user",
+            "status" => "active"
+        ]);
 
 
-
+        if ($user) {
+            // Log in the user after signup (Authenticate user)
+            Auth::login($user);
+            User::AddTokenToUser();
+            // Generate token
+            $token = $user->createCustomToken('API Token', 60);
+            return ResponseHelper::send(201, __('api.success_register'), $this->get_user_data($token));
+        }
+        return ResponseHelper::send(412, __('api.error_something_wrong'));
     }
+
+
+
+
 }
