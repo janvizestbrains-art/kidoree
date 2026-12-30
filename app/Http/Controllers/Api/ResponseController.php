@@ -8,7 +8,8 @@ use App\Http\Controllers\Controller;
 use App\Services\ValidationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
-
+use App\Models\User;
+use Illuminate\Support\Facades\Auth;
 
 class ResponseController extends Controller
 {
@@ -61,6 +62,20 @@ class ResponseController extends Controller
     public function sendResponse($status, $message, $result = null, $extra = null)
     {
         return ResponseHelper::send($status, $message, $result, $extra);
+    }
+
+
+
+    public function get_user_data($token = null)
+    {
+        // Retrieve only the required fields (signup fields) from the user
+        $user_data = User::where('id', Auth::id())->details()->first();
+        return [
+            'id' => $user_data->id,
+            'name' => $user_data->name ?? '',
+            'email' =>$user_data->email ??'',
+            'profile_image' =>$user_data->profile_image ?? '',
+        ];
     }
 
 }

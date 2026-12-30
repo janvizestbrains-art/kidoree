@@ -109,6 +109,231 @@
                 },
                 "security": []
             }
+        },
+        "/login": {
+            "post": {
+                "tags": [
+                    "Guest"
+                ],
+                "summary": "Login User",
+                "description": "Authenticates a user using their email and password and returns an authentication token upon successful login.",
+                "operationId": "737136d7103814b8e18947e200d277b7",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "role": {
+                                        "type": "string",
+                                        "enum": [
+                                            "hosting",
+                                            "attending"
+                                        ],
+                                        "example": "hosting"
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "user@example.com"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "format": "password",
+                                        "example": "password123"
+                                    }
+                                },
+                                "required": [
+                                    "email",
+                                    "password"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Login Successful",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "integer",
+                                            "example": 200
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Login successful"
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/UserProfile"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "412": {
+                        "description": "Invalid email or password",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": []
+            }
+        },
+        "/logout": {
+            "post": {
+                "tags": [
+                    "Profile"
+                ],
+                "summary": "Log out the authenticated account",
+                "description": "Revokes every access and refresh token issued to this account (all devices/sessions). Always answers 200 — with an expired, revoked or missing token too — so the app can always clear its session.",
+                "operationId": "89904846bb54de5ead213420491c7ff4",
+                "responses": {
+                    "200": {
+                        "description": "Logged out",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/profile": {
+            "get": {
+                "tags": [
+                    "Profile"
+                ],
+                "summary": "Get authenticated user profile",
+                "description": "Returns the profile details of the currently authenticated user, including personal information and account details. Requires a valid Bearer access token.",
+                "operationId": "8a7b6e570a02952132f22e4a6bf8bfcc",
+                "responses": {
+                    "200": {
+                        "description": "Profile Data",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/profile/update": {
+            "post": {
+                "tags": [
+                    "Profile"
+                ],
+                "summary": "Update authenticated user profile",
+                "description": "Updates the profile details of the currently authenticated user, including their full name. Requires a valid Bearer access token.",
+                "operationId": "bb8ec836f639402bb5d34180ac6f8d77",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "name": {
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "name"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Profile Updated Successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/profile/upload-photo": {
+            "post": {
+                "tags": [
+                    "Profile"
+                ],
+                "summary": "Upload user profile photo",
+                "description": "Uploads or updates the profile photo of the currently authenticated user. Requires a valid Bearer access token.",
+                "operationId": "8174d86a413be2ebc766b69446dd1d4d",
+                "requestBody": {
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "profile_image": {
+                                        "type": "string",
+                                        "format": "binary",
+                                        "description": "Upload profile photo"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Profile Updated Successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/profile/remove-photo": {
+            "delete": {
+                "tags": [
+                    "Profile"
+                ],
+                "summary": "Remove user profile photo",
+                "description": "Removes the profile photo of the currently authenticated user. Requires a valid Bearer access token.",
+                "operationId": "6c66804d0f0daf2f13fd9c917eaf18b6",
+                "responses": {
+                    "200": {
+                        "description": "Profile Image Remove Successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
     },
     "components": {
@@ -161,12 +386,29 @@
                     }
                 }
             }
+        },
+        "securitySchemes": {
+            "bearerAuth": {
+                "type": "http",
+                "description": "Enter the access token returned by login/signup.",
+                "scheme": "bearer",
+                "bearerFormat": "JWT"
+            }
         }
     },
     "tags": [
         {
             "name": "Guest",
             "description": "Unauthenticated endpoints: signup, login, OTP, password reset, social auth."
+        },
+        {
+            "name": "Profile",
+            "description": "Authenticated account/profile management for user. Requires a bearer access token from login/signup."
+        }
+    ],
+    "security": [
+        {
+            "bearerAuth": []
         }
     ]
 }

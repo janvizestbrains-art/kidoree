@@ -4,14 +4,15 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Helpers\ResponseHelper;
 use App\Http\Controllers\Api\ResponseController;
+use App\Models\User;
+use App\Services\DeviceRegistry;
+use App\Services\PassportTokenService;
 use App\Services\ValidationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
-use App\Services\PassportTokenService;
 use Illuminate\Validation\Rule;
 use OpenApi\Attributes as OA;
-use App\Models\User;
 
 class GuestController extends ResponseController
 {
@@ -95,7 +96,7 @@ class GuestController extends ResponseController
             Auth::login($user);
             User::AddTokenToUser();
             // Generate token
-            $token = $user->createCustomToken('API Token', 60);
+            $token = $user->createCustomToken('API Token');
             return ResponseHelper::send(201, __('api.success_register'), $this->get_user_data($token));
         }
         return ResponseHelper::send(412, __('api.error_something_wrong'));
@@ -103,5 +104,99 @@ class GuestController extends ResponseController
 
 
 
+    #[OA\Post(
+        path: '/login',
+        summary: 'Login User',
+        description: 'Authenticates a user using their email and password and returns an authentication token upon successful login.',
+        security: [],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(
+                required: ['email', 'password'],
+                properties: [
+                    new OA\Property(
+                        property: 'role',
+                        type: 'string',
+                        enum: ['hosting', 'attending'],
+                        example: 'hosting'
+                    ),
+                    new OA\Property(
+                        property: 'email',
+                        type: 'string',
+                        format: 'email',
+                        example: 'user@example.com'
+                    ),
+                    new OA\Property(
+                        property: 'password',
+                        type: 'string',
+                        format: 'password',
+                        example: 'password123'
+                    ),
 
+                ]
+            )
+        ),
+        tags: ['Guest'],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Login Successful',
+                content: new OA\JsonContent(
+                    properties: [
+                        new OA\Property(property: 'status', type: 'integer', example: 200),
+                        new OA\Property(property: 'message', type: 'string', example: 'Login successful'),
+                        new OA\Property(
+                            property: 'data',
+                            ref: '#/components/schemas/UserProfile'
+                        ),
+                    ]
+                )
+            ),
+            new OA\Response(
+                response: 412,
+                description: 'Invalid email or password',
+                content: new OA\JsonContent(
+                    ref: '#/components/schemas/ApiResponse'
+                )
+            ),
+        ]
+    )]
+
+    public function login(Request $request,PassportTokenService $tokenService)
+    {
+        $this->directValidation([
+            'email' => $this->validationService->emailExistsRules(),
+            'password' => $this->validationService->passwordRules(),
+        ], [
+            'email.exists' => __('api.error_not_exists', ['attribute' => 'email']),
+            'password.regex' => __('api.error_password'),
+        ]);
+
+        $credentials = $request->only('email', 'password') + ['type' => 'user'] + ['role' =>$request->role];
+        if (Auth::attempt($credentials)) {
+
+            $user = Auth::user();
+
+              if ($user->status === 'active') {
+
+            app(DeviceRegistry::class)->register($user, $request);
+            $client = $tokenService->getPasswordClient();
+            $tokens = $tokenService->createTokens($user, $client);
+            $data = $this->get_user_data($tokens['accessToken']);
+            $data['token'] = [
+                'accessToken' => $tokens['accessToken'],
+                'refreshToken' => $tokens['refreshToken'],
+                'expiresAt' => $tokens['expiresAt'],
+            ];
+            return ResponseHelper::send(200, __('api.success_login'), $data);
+        }
+
+
+        Auth::logout();
+        return ResponseHelper::send(412, __('api.error_account_inactive'));
+    }
+
+
+        return ResponseHelper::send(401, __('api.error_invalid_credentials'));
+    }
 }

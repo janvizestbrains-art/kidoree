@@ -16,6 +16,7 @@ use OpenApi\Attributes as OA;
 
 #[OA\Server(url: L5_SWAGGER_CONST_HOST . '/api/V1', description: 'API server')]
 #[OA\Tag(name: 'Guest', description: 'Unauthenticated endpoints: signup, login, OTP, password reset, social auth.')]
+#[OA\Tag(name: 'Profile', description: 'Authenticated account/profile management for user. Requires a bearer access token from login/signup.')]
 #[OA\Schema(
     schema: 'AuthToken',
     type: 'object',
