@@ -6,6 +6,7 @@ use Illuminate\Foundation\Validation\ValidatesRequests;
 use Illuminate\Routing\Controller as BaseController;
 use OpenApi\Attributes as OA;
 
+use function Laravel\Prompts\title;
 
 
 #[OA\Info(
@@ -17,6 +18,16 @@ use OpenApi\Attributes as OA;
 #[OA\Server(url: L5_SWAGGER_CONST_HOST . '/api/V1', description: 'API server')]
 #[OA\Tag(name: 'Guest', description: 'Unauthenticated endpoints: signup, login, OTP, password reset, social auth.')]
 #[OA\Tag(name: 'Profile', description: 'Authenticated account/profile management for user. Requires a bearer access token from login/signup.')]
+#[OA\Tag(
+    name: 'Children',
+    description: 'Child management for authenticated parent accounts. Allows parents to add and manage their children. Requires a bearer access token from login.'
+)]
+#[
+    OA\Tag(
+        name: 'Content',
+        description: 'APIs for managing and retrieving CMS pages, FAQs, About Us, Privacy Policy, Terms & Conditions, and other content.'
+    )
+]
 #[OA\Schema(
     schema: 'AuthToken',
     type: 'object',

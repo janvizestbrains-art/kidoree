@@ -8,6 +8,7 @@ class Children extends Model
 {
     protected $fillable = [
         "name",
+        "slug",
         "profile_image",
         "birthday",
         "gender",

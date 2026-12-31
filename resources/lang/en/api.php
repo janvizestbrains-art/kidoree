@@ -22,4 +22,15 @@ return [
     'success_profile_updated' =>'Profile Updated Successfully.',
     'success_upload_profile_image' =>'Profile Image Upload Successfully.',
     'success_remove_photo' =>'Profile Image Remove Successfully.',
+    'success_children_added' =>'Children Added Successfully.',
+    'success_children_fetch' =>'Children Details Fetch SuccessFully.',
+    'success_children_not_found' =>'No Children Found.',
+    'success_child_fetch' =>'Child Fetch Successfully.',
+    'success_child_updated' =>'Child Details Updated Successfully.',
+    'success_child_profile_image' =>'Child Image uploaded Successfully.',
+    'success_faqs' =>'Faqs Fetch Successfully.',
+    'success_faq_not_found' =>'No Faq Found.',
+    'success_content' =>'Content found Successfully.',
+    'success_social_links' =>'Social Link fetch successfully.',
+
 ];

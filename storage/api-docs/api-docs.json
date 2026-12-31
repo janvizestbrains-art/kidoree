@@ -12,6 +12,381 @@
         }
     ],
     "paths": {
+        "/content/": {
+            "post": {
+                "tags": [
+                    "Content"
+                ],
+                "summary": "Get Content Page Details",
+                "description": "Retrieves the details of a specific CMS content page using its slug, including title, slug, and page content.",
+                "operationId": "4524eac4525e711bb00a9d35b73a2534",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "slug": {
+                                        "type": "string",
+                                        "description": "Select a CMS page slug. Available pages: About Us, Terms & Conditions, Privacy Policy, Help & Support.",
+                                        "enum": [
+                                            "about-us",
+                                            "terms-and-conditions",
+                                            "privacy-policy",
+                                            "help-and-support"
+                                        ],
+                                        "example": "about-us"
+                                    }
+                                },
+                                "required": [
+                                    "slug"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Content Page Details Fetched Successfully.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/content/social-links": {
+            "post": {
+                "tags": [
+                    "Content"
+                ],
+                "summary": "Get Social Media Links",
+                "description": "Retrieves the social media links configured in the application, including Instagram and Facebook URLs.",
+                "operationId": "81f0c81be0ef35d9ca56b30a749d7fb9",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "label": {
+                                        "type": "string",
+                                        "description": "Select or provide a social media platform link. Available platforms: Instagram, Facebook.",
+                                        "enum": [
+                                            "Instagram Link",
+                                            "Facebook Link"
+                                        ],
+                                        "example": "Instagram Link"
+                                    }
+                                },
+                                "required": [
+                                    "label"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Social Link Fetched Successfully.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/children/add": {
+            "post": {
+                "tags": [
+                    "Children"
+                ],
+                "summary": "Add a child under a parent account",
+                "description": "Allows an authenticated parent to add a child to their account. The parent must provide the child’s name, birthdate, and gender. A profile image can also be uploaded. The child is automatically associated with the authenticated parent.",
+                "operationId": "593156d96fb85119965dcb8342ecb33a",
+                "requestBody": {
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "profile_image": {
+                                        "type": "string",
+                                        "format": "binary",
+                                        "description": "Child profile image"
+                                    },
+                                    "name": {
+                                        "type": "string",
+                                        "example": "John"
+                                    },
+                                    "birthdate": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2020-05-15"
+                                    },
+                                    "gender": {
+                                        "type": "string",
+                                        "enum": [
+                                            "Male",
+                                            "Female"
+                                        ],
+                                        "example": "Male"
+                                    }
+                                },
+                                "required": [
+                                    "profile_image",
+                                    "name",
+                                    "birthdate",
+                                    "gender"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Children Added Successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/children/details": {
+            "get": {
+                "tags": [
+                    "Children"
+                ],
+                "summary": "All Children Details",
+                "description": "Retrieves a list of all children with their details, including relevant information for each child.",
+                "operationId": "e98e3f7140696de428a08b649bbfb0a4",
+                "responses": {
+                    "200": {
+                        "description": "Children Added Successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/child/detail": {
+            "post": {
+                "tags": [
+                    "Children"
+                ],
+                "summary": "Child Details",
+                "description": "Retrieves the detailed information of a specific child.",
+                "operationId": "39e48ab0a9dd07633b7037b39126b6c5",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "child_id": {
+                                        "type": "integer",
+                                        "description": "ID of the child",
+                                        "example": 1
+                                    }
+                                },
+                                "required": [
+                                    "child_id"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Child details retrieved successfully"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/child/update": {
+            "post": {
+                "tags": [
+                    "Children"
+                ],
+                "summary": "Update Child Details",
+                "description": "Updates the details of a specific child using the provided child ID.",
+                "operationId": "55c8cd03c54d065ca4cd8a36362b3ed2",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "child_id": {
+                                        "type": "integer",
+                                        "description": "ID of the child",
+                                        "example": 1
+                                    },
+                                    "name": {
+                                        "type": "string",
+                                        "example": "John"
+                                    },
+                                    "birthdate": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2020-05-15"
+                                    },
+                                    "gender": {
+                                        "type": "string",
+                                        "enum": [
+                                            "Male",
+                                            "Female"
+                                        ],
+                                        "example": "Male"
+                                    }
+                                },
+                                "required": [
+                                    "child_id",
+                                    "name",
+                                    "birthdate",
+                                    "gender"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Child details updated successfully"
+                    }
+                }
+            }
+        },
+        "/child/update-image": {
+            "post": {
+                "tags": [
+                    "Children"
+                ],
+                "summary": "Update Child Profile Image",
+                "description": "Uploads or updates the profile image of a specific child using the provided child ID.",
+                "operationId": "666279c0ce46bfb9e2632a37e0f7f6ec",
+                "requestBody": {
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "child_id": {
+                                        "type": "string",
+                                        "description": "Child id",
+                                        "example": "1"
+                                    },
+                                    "profile_image": {
+                                        "type": "string",
+                                        "format": "binary",
+                                        "description": "Child profile image"
+                                    }
+                                },
+                                "required": [
+                                    "profile_image",
+                                    "child_id"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Child image updated Successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/content/faqs": {
+            "post": {
+                "tags": [
+                    "Content"
+                ],
+                "summary": "Get FAQs by Type",
+                "description": "Retrieves a list of active FAQs based on the selected type. Supported types are General, Hosting, and Attending.",
+                "operationId": "10cffc33d37d949528c4ee35b9373430",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "type": {
+                                        "type": "string",
+                                        "enum": [
+                                            "Hosting",
+                                            "Attending",
+                                            "General"
+                                        ],
+                                        "example": "Hosting"
+                                    }
+                                },
+                                "required": [
+                                    "type"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Faq Details Fetch Successfully."
+                    }
+                }
+            }
+        },
         "/signup": {
             "post": {
                 "tags": [
@@ -404,6 +779,14 @@
         {
             "name": "Profile",
             "description": "Authenticated account/profile management for user. Requires a bearer access token from login/signup."
+        },
+        {
+            "name": "Children",
+            "description": "Child management for authenticated parent accounts. Allows parents to add and manage their children. Requires a bearer access token from login."
+        },
+        {
+            "name": "Content",
+            "description": "APIs for managing and retrieving CMS pages, FAQs, About Us, Privacy Policy, Terms & Conditions, and other content."
         }
     ],
     "security": [

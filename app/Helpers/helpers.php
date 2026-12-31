@@ -59,5 +59,22 @@ if (!function_exists('un_link_file')) {
 
         return $result;
     }
+
+}
+if (!function_exists('generate_child_slug')) {
+    function generate_child_slug($name)
+    {
+        $slug = \Illuminate\Support\Str::slug($name);
+
+        $originalSlug = $slug;
+        $count = 1;
+
+        while (\App\Models\Children::where('slug', $slug)->exists()) {
+            $slug = $originalSlug . '-' . $count;
+            $count++;
+        }
+
+        return $slug;
+    }
 }
 
