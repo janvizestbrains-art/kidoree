@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rule;
 use OpenApi\Attributes as OA;
+use App\Models\VersionHistory;
 
 class GuestController extends ResponseController
 {
@@ -162,41 +163,128 @@ class GuestController extends ResponseController
         ]
     )]
 
-    public function login(Request $request,PassportTokenService $tokenService)
+    public function login(Request $request, PassportTokenService $tokenService)
     {
         $this->directValidation([
             'email' => $this->validationService->emailExistsRules(),
             'password' => $this->validationService->passwordRules(),
         ], [
-            'email.exists' => __('api.error_not_exists', ['attribute' => 'email']),
+            'email.exists' => __('api.error_not_exists',),
             'password.regex' => __('api.error_password'),
         ]);
 
-        $credentials = $request->only('email', 'password') + ['type' => 'user'] + ['role' =>$request->role];
+        $credentials = $request->only('email', 'password') + ['type' => 'user'] + ['role' => $request->role];
         if (Auth::attempt($credentials)) {
 
             $user = Auth::user();
 
-              if ($user->status === 'active') {
+            if ($user->status === 'active') {
 
-            app(DeviceRegistry::class)->register($user, $request);
-            $client = $tokenService->getPasswordClient();
-            $tokens = $tokenService->createTokens($user, $client);
-            $data = $this->get_user_data($tokens['accessToken']);
-            $data['token'] = [
-                'accessToken' => $tokens['accessToken'],
-                'refreshToken' => $tokens['refreshToken'],
-                'expiresAt' => $tokens['expiresAt'],
-            ];
-            return ResponseHelper::send(200, __('api.success_login'), $data);
+                app(DeviceRegistry::class)->register($user, $request);
+                $client = $tokenService->getPasswordClient();
+                $tokens = $tokenService->createTokens($user, $client);
+                $data = $this->get_user_data($tokens['accessToken']);
+                $data['token'] = [
+                    'accessToken' => $tokens['accessToken'],
+                    'refreshToken' => $tokens['refreshToken'],
+                    'expiresAt' => $tokens['expiresAt'],
+                ];
+                return ResponseHelper::send(200, __('api.success_login'), $data);
+            }
+
+
+            Auth::logout();
+            return ResponseHelper::send(412, __('api.error_account_inactive'));
         }
-
-
-        Auth::logout();
-        return ResponseHelper::send(412, __('api.error_account_inactive'));
-    }
 
 
         return ResponseHelper::send(401, __('api.error_invalid_credentials'));
     }
+    #[OA\Post(
+        path: '/version-check',
+        summary: 'Check App Version',
+        description: 'Checks the currently installed application version against the latest available version and indicates whether an update is available or mandatory.',
+         security: [],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(
+                type: 'object',
+                required: ['type', 'version'],
+                properties: [
+                    new OA\Property(
+                        property: 'type',
+                        type: 'string',
+                        enum: ['android', 'ios'],
+                        example: 'android',
+                        description: 'Select the application platform (android or ios).'
+                    ),
+                    new OA\Property(
+                        property: 'version',
+                        type: 'string',
+                        example: '1.0.0',
+                        description: 'Enter the currently installed application version.'
+                    ),
+                ]
+            )
+        ),
+        tags: ['Guest'],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Application version checked successfully.'
+            ),
+            new OA\Response(
+                response: 422,
+                description: 'Validation Error.'
+            ),
+        ]
+    )]
+
+    public function versionChecker(Request $request)
+    {
+        $this->directValidation([
+            'type' => ['required', 'in:android,ios'],
+            'version' => ['required', 'string'],
+        ]);
+
+        $latestVersion = VersionHistory::where('type', $request->type)
+            ->orderBy('created_at', 'desc')
+            ->value('version');
+
+        if (!$latestVersion) {
+            return ResponseHelper::send(
+                200,
+                __('api.success_version_up_to_date'),
+                ['is_force_update' => 0]
+            );
+        }
+
+        $isForceUpdate = VersionHistory::where('type', $request->type)
+            ->where('is_force', 1)
+            ->whereRaw('version > ?', [$request->version])
+            ->exists();
+
+        $responseData = [
+            'is_force_update' => $isForceUpdate ? 1 : 0,
+        ];
+
+        if (version_compare($request->version, $latestVersion, '<')) {
+            return ResponseHelper::send(
+                200,
+                __('api.success_new_version_available'),
+                array_merge($responseData, [
+                    'latest_version' => $latestVersion
+                ])
+            );
+        }
+
+        return ResponseHelper::send(
+            200,
+            __('api.success_version_up_to_date'),
+            $responseData
+        );
+    }
+
+
+
 }

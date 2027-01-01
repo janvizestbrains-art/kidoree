@@ -565,17 +565,66 @@
                 "security": []
             }
         },
+        "/version-check": {
+            "post": {
+                "tags": [
+                    "Guest"
+                ],
+                "summary": "Check App Version",
+                "description": "Checks the currently installed application version against the latest available version and indicates whether an update is available or mandatory.",
+                "operationId": "ef8303419455b94ab81121611ae988aa",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "type": {
+                                        "type": "string",
+                                        "description": "Select the application platform (android or ios).",
+                                        "enum": [
+                                            "android",
+                                            "ios"
+                                        ],
+                                        "example": "android"
+                                    },
+                                    "version": {
+                                        "type": "string",
+                                        "description": "Enter the currently installed application version.",
+                                        "example": "1.0.0"
+                                    }
+                                },
+                                "required": [
+                                    "type",
+                                    "version"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Application version checked successfully."
+                    },
+                    "422": {
+                        "description": "Validation Error."
+                    }
+                },
+                "security": []
+            }
+        },
         "/logout": {
             "post": {
                 "tags": [
                     "Profile"
                 ],
                 "summary": "Log out the authenticated account",
-                "description": "Revokes every access and refresh token issued to this account (all devices/sessions). Always answers 200 — with an expired, revoked or missing token too — so the app can always clear its session.",
+                "description": "Revokes every access and refresh token issued to this account. Always answers 200 so the app can clear its session.",
                 "operationId": "89904846bb54de5ead213420491c7ff4",
                 "responses": {
                     "200": {
-                        "description": "Logged out",
+                        "description": "Logged out successfully.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -606,7 +655,12 @@
                             }
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
             }
         },
         "/profile/update": {
@@ -624,7 +678,8 @@
                                 "type": "object",
                                 "properties": {
                                     "name": {
-                                        "type": "string"
+                                        "type": "string",
+                                        "example": "Janvi Patel"
                                     }
                                 },
                                 "required": [
@@ -637,7 +692,7 @@
                 },
                 "responses": {
                     "200": {
-                        "description": "Profile Updated Successfully",
+                        "description": "Profile updated successfully.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -645,8 +700,16 @@
                                 }
                             }
                         }
+                    },
+                    "422": {
+                        "description": "Validation error."
                     }
-                }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
             }
         },
         "/profile/upload-photo": {
@@ -666,9 +729,12 @@
                                     "profile_image": {
                                         "type": "string",
                                         "format": "binary",
-                                        "description": "Upload profile photo"
+                                        "description": "Upload profile photo."
                                     }
-                                }
+                                },
+                                "required": [
+                                    "profile_image"
+                                ]
                             }
                         }
                     },
@@ -676,7 +742,7 @@
                 },
                 "responses": {
                     "200": {
-                        "description": "Profile Updated Successfully",
+                        "description": "Profile photo uploaded successfully.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -684,8 +750,16 @@
                                 }
                             }
                         }
+                    },
+                    "422": {
+                        "description": "Invalid profile photo."
                     }
-                }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
             }
         },
         "/profile/remove-photo": {
@@ -698,7 +772,7 @@
                 "operationId": "6c66804d0f0daf2f13fd9c917eaf18b6",
                 "responses": {
                     "200": {
-                        "description": "Profile Image Remove Successfully",
+                        "description": "Profile photo removed successfully.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -706,8 +780,174 @@
                                 }
                             }
                         }
+                    },
+                    "412": {
+                        "description": "Unable to remove profile photo."
                     }
-                }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/profile/change-password": {
+            "post": {
+                "tags": [
+                    "Profile"
+                ],
+                "summary": "Change User Password",
+                "description": "Allows the authenticated user to change their account password by providing their current password, new password, and password confirmation. Requires a valid Bearer access token.",
+                "operationId": "540f0097589660d4ecbd83cf683b6be9",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "old_password": {
+                                        "type": "string",
+                                        "description": "Enter your current password.",
+                                        "example": "OldPassword@123"
+                                    },
+                                    "new_password": {
+                                        "type": "string",
+                                        "description": "Enter your new password.",
+                                        "example": "NewPassword@123"
+                                    },
+                                    "confirm_new_password": {
+                                        "type": "string",
+                                        "description": "Enter your new password again for confirmation.",
+                                        "example": "NewPassword@123"
+                                    }
+                                },
+                                "required": [
+                                    "old_password",
+                                    "new_password",
+                                    "confirm_new_password"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Password updated successfully."
+                    },
+                    "412": {
+                        "description": "Current password is incorrect."
+                    },
+                    "422": {
+                        "description": "Validation error."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/profile/send-otp": {
+            "post": {
+                "tags": [
+                    "Profile"
+                ],
+                "summary": "Send OTP",
+                "description": "Sends a one-time password (OTP) to the provided new email address for verification before changing the registered email address. Requires a valid Bearer access token.",
+                "operationId": "4999d7c9d5c91d518015b81ab09f4d40",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "description": "New email address to verify.",
+                                        "example": "janvi1@gmail.com"
+                                    }
+                                },
+                                "required": [
+                                    "email"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OTP sent successfully."
+                    },
+                    "422": {
+                        "description": "Email already registered or validation error."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/profile/change-email": {
+            "post": {
+                "tags": [
+                    "Profile"
+                ],
+                "summary": "Change Email Address",
+                "description": "Allows the authenticated user to update their registered email address after verifying the new email address using an OTP. Requires a valid Bearer access token.",
+                "operationId": "fa86a7e5cf3cea48b9e1dd9f2a6882e3",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "janvi1@gmail.com"
+                                    },
+                                    "otp": {
+                                        "type": "string",
+                                        "minLength": 4,
+                                        "maxLength": 4,
+                                        "example": "1234"
+                                    }
+                                },
+                                "required": [
+                                    "email",
+                                    "otp"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Email changed successfully."
+                    },
+                    "400": {
+                        "description": "Invalid or expired OTP."
+                    },
+                    "412": {
+                        "description": "Please use another email address."
+                    },
+                    "422": {
+                        "description": "Validation error."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
             }
         }
     },

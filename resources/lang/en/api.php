@@ -9,6 +9,11 @@ return [
     'error_file_type' =>'Image must be jpg, jpeg or png only.',
     'error_image_max_size' =>'Image size not more that 2GB.',
     'error_remove_photo' =>'Error While Removing Profile photo.',
+    'error_invalid_old_password' =>'Invalid Old Password.',
+    'error_invalid_email' =>'Your Email is Invalid.',
+    'error_not_exists' =>'Email Not be Register.',
+    'error_invalid_otp' =>'Invalid OTP.',
+    'error_otp_expired' =>'OTP Expired.',
 
 
 
@@ -32,5 +37,10 @@ return [
     'success_faq_not_found' =>'No Faq Found.',
     'success_content' =>'Content found Successfully.',
     'success_social_links' =>'Social Link fetch successfully.',
+    'success_change_password' =>'Password Chnage Successfully.',
+    'success_new_version_available' => 'A new version is available. Please update the app.',
+    'success_version_up_to_date' => 'Your app is up to date.',
+    'success_send_otp' =>'OTP send Successfully.',
+    'success_change_email' =>'Email change successfully.'
 
 ];

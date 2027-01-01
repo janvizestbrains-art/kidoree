@@ -111,11 +111,12 @@ class ContentController extends ResponseController
         $this->directValidation([
             "label" => ['required', "exists:general_settings,label"]
         ]);
-        $link = GeneralSetting::where("label", $request->label)->select('value')->find();
+        $link = GeneralSetting::where("label", $request->label)->select('value')->first();
         if ($link) {
             return ResponseHelper::send(
                 200,
-                __('api.success_social_links')
+                __('api.success_social_links'),
+                $link
             );
         }
     }
